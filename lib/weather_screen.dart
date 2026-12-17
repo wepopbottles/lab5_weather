@@ -126,7 +126,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                     ),
                     onTap: () {
                       controller.text = city['name'].toString();
-                      state.suggestions = [];
+                      state.clearSuggestions();
                       state.search(city['name'].toString());
                     },
                   ),
