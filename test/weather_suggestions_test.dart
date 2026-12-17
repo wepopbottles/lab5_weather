@@ -1,16 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/city_suggestion.dart';
 import 'package:weather_app/weather_api_client.dart';
 import 'package:weather_app/weather_repository.dart';
 import 'package:weather_app/weather_state.dart';
 
 class PendingSuggestionClient extends WeatherApiClient {
-  final requests = <String, Completer<List<Map<String, dynamic>>>>{};
+  final requests = <String, Completer<List<CitySuggestion>>>{};
 
   @override
-  Future<List<Map<String, dynamic>>> suggestCities(String name) {
-    final response = Completer<List<Map<String, dynamic>>>();
+  Future<List<CitySuggestion>> suggestCities(String name) {
+    final response = Completer<List<CitySuggestion>>();
     requests[name] = response;
     return response.future;
   }
@@ -32,18 +33,12 @@ void main() {
       final oldRequest = state.getSuggestions('Мо');
       final newRequest = state.getSuggestions('Ка');
 
-      client.requests['Ка']!.complete([
-        {'name': 'Казань'},
-      ]);
+      client.requests['Ка']!.complete([const CitySuggestion(name: 'Казань')]);
       await newRequest;
-      client.requests['Мо']!.complete([
-        {'name': 'Москва'},
-      ]);
+      client.requests['Мо']!.complete([const CitySuggestion(name: 'Москва')]);
       await oldRequest;
 
-      expect(state.suggestions, [
-        {'name': 'Казань'},
-      ]);
+      expect(state.suggestions.map((city) => city.name), ['Казань']);
     },
   );
 
@@ -54,9 +49,7 @@ void main() {
 
       await state.getSuggestions('');
       expect(state.suggestions, isEmpty);
-      client.requests['Мо']!.complete([
-        {'name': 'Москва'},
-      ]);
+      client.requests['Мо']!.complete([const CitySuggestion(name: 'Москва')]);
       await pending;
 
       expect(client.requests.keys, ['Мо']);
@@ -68,15 +61,11 @@ void main() {
     final oldRequest = state.getSuggestions('Мо');
     final newRequest = state.getSuggestions('Ка');
 
-    client.requests['Ка']!.complete([
-      {'name': 'Казань'},
-    ]);
+    client.requests['Ка']!.complete([const CitySuggestion(name: 'Казань')]);
     await newRequest;
     client.requests['Мо']!.completeError(StateError('old request failed'));
     await oldRequest;
 
-    expect(state.suggestions, [
-      {'name': 'Казань'},
-    ]);
+    expect(state.suggestions.map((city) => city.name), ['Казань']);
   });
 }

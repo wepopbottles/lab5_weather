@@ -109,28 +109,26 @@ class _WeatherScreenState extends State<WeatherScreen> {
           ],
         ),
         if (state.suggestions.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            decoration: BoxDecoration(
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Material(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                for (final city in state.suggestions)
-                  ListTile(
-                    leading: const Icon(Icons.location_on_outlined),
-                    title: Text(city['name'].toString()),
-                    subtitle: Text(
-                      '${city['admin1'] ?? ''}, ${city['country'] ?? ''}',
+              child: Column(
+                children: [
+                  for (final city in state.suggestions)
+                    ListTile(
+                      leading: const Icon(Icons.location_on_outlined),
+                      title: Text(city.name),
+                      subtitle: Text('${city.region}, ${city.country}'),
+                      onTap: () {
+                        controller.text = city.name;
+                        state.clearSuggestions();
+                        state.search(city.name);
+                      },
                     ),
-                    onTap: () {
-                      controller.text = city['name'].toString();
-                      state.clearSuggestions();
-                      state.search(city['name'].toString());
-                    },
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
       ],

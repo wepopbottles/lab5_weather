@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'city_suggestion.dart';
 import 'weather.dart';
 import 'weather_repository.dart';
 
@@ -11,7 +12,7 @@ class WeatherState extends ChangeNotifier {
   String? error;
   String cityName = 'Москва';
   List<String> favorites = [];
-  List<Map<String, dynamic>> suggestions = [];
+  List<CitySuggestion> suggestions = [];
   int _suggestionRequestId = 0;
 
   WeatherState(this.repository);
@@ -54,7 +55,7 @@ class WeatherState extends ChangeNotifier {
     }
 
     final requestId = ++_suggestionRequestId;
-    List<Map<String, dynamic>> result;
+    List<CitySuggestion> result;
     try {
       result = await repository.apiClient.suggestCities(city);
     } catch (_) {
