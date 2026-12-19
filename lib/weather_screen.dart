@@ -151,89 +151,85 @@ class _WeatherScreenState extends State<WeatherScreen> {
           ),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      '${weather.city}, ${weather.country}',
-                      style: const TextStyle(color: Colors.white, fontSize: 22),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: state.toggleFavorite,
-                    icon: Icon(
-                      state.isFavorite ? Icons.star : Icons.star_border,
-                    ),
-                    color: Colors.white,
-                  ),
-                ],
-              ),
-              Icon(
-                weatherIcon(weather.weatherCode),
-                size: 90,
-                color: Colors.white,
-              ),
-              Text(
-                '${weather.temperature.round()}°',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 64,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-              Text(
-                weatherDescription(weather.weatherCode),
-                style: const TextStyle(color: Colors.white, fontSize: 18),
-              ),
+              _weatherSummary(weather),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  indicator(
-                    Icons.water_drop,
-                    'Влажность',
-                    '${weather.humidity}%',
-                  ),
-                  indicator(
-                    Icons.air,
-                    'Ветер',
-                    '${weather.windSpeed.round()} км/ч',
-                  ),
-                  indicator(
-                    Icons.speed,
-                    'Давление',
-                    '${weather.pressure.round()} hPa',
-                  ),
-                ],
-              ),
+              _weatherIndicators(weather),
             ],
           ),
         ),
         const SizedBox(height: 18),
-        Card(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Прогноз на 3 дня',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                for (final day in weather.forecast) forecastRow(day),
-              ],
+        _weatherForecast(weather),
+      ],
+    );
+  }
+
+  Widget _weatherSummary(Weather weather) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                '${weather.city}, ${weather.country}',
+                style: const TextStyle(color: Colors.white, fontSize: 22),
+                textAlign: TextAlign.center,
+              ),
             ),
+            IconButton(
+              onPressed: state.toggleFavorite,
+              icon: Icon(state.isFavorite ? Icons.star : Icons.star_border),
+              color: Colors.white,
+            ),
+          ],
+        ),
+        Icon(weatherIcon(weather.weatherCode), size: 90, color: Colors.white),
+        Text(
+          '${weather.temperature.round()}°',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 64,
+            fontWeight: FontWeight.w300,
           ),
         ),
+        Text(
+          weatherDescription(weather.weatherCode),
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+        ),
       ],
+    );
+  }
+
+  Widget _weatherIndicators(Weather weather) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        indicator(Icons.water_drop, 'Влажность', '${weather.humidity}%'),
+        indicator(Icons.air, 'Ветер', '${weather.windSpeed.round()} км/ч'),
+        indicator(Icons.speed, 'Давление', '${weather.pressure.round()} hPa'),
+      ],
+    );
+  }
+
+  Widget _weatherForecast(Weather weather) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Прогноз на 3 дня',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            for (final day in weather.forecast) forecastRow(day),
+          ],
+        ),
+      ),
     );
   }
 
