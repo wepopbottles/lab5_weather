@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'city_suggestion.dart';
+import 'favorites_storage.dart';
 import 'weather.dart';
 import 'weather_repository.dart';
 
 class WeatherState extends ChangeNotifier {
   final WeatherRepository repository;
+  final _favoritesStorage = const FavoritesStorage();
 
   Weather? weather;
   bool isLoading = false;
@@ -17,9 +19,7 @@ class WeatherState extends ChangeNotifier {
   WeatherState(this.repository);
 
   Future<void> loadFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    favorites = prefs.getStringList('favorites') ?? [];
+    favorites = await _favoritesStorage.load();
     notifyListeners();
   }
 
@@ -74,8 +74,7 @@ class WeatherState extends ChangeNotifier {
       favorites.add(name);
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('favorites', favorites);
+    await _favoritesStorage.save(favorites);
 
     notifyListeners();
   }
