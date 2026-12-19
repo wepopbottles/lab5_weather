@@ -55,7 +55,7 @@ class WeatherState extends ChangeNotifier {
     }
 
     try {
-      suggestions = await repository.apiClient.suggestCities(city);
+      suggestions = await repository.suggestCities(city);
     } catch (e) {
       suggestions = [];
     }
