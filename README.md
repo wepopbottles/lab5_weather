@@ -45,7 +45,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все 11 классов приложения из `lib/` на коммите `d4b4b19` ветки `final/refactored` и основные связи между ними.
+Диаграмма показывает все 11 классов приложения из `lib/` на коммите `78a26b7` ветки `final/refactored` и основные связи между ними.
 
 ```mermaid
 classDiagram
@@ -54,7 +54,10 @@ classDiagram
     class MyScrollBehavior
     class WeatherScreen
     class WeatherScreenState["_WeatherScreenState"]
-    class WeatherState
+    class WeatherState {
+        -int _suggestionRequestId
+        +clearSuggestions()
+    }
     class WeatherRepository
     class WeatherApiClient
     class FavoritesStorage
@@ -76,9 +79,9 @@ classDiagram
     Weather *-- ForecastDay
 ```
 
-`WeatherState` запрашивает прогноз и подсказки через `WeatherRepository`. API-клиент преобразует подсказки в объекты `CitySuggestion`, а `FavoritesStorage` читает и сохраняет список избранного через `SharedPreferences`. Экран собирает сводку, показатели и прогноз в отдельных методах.
+`WeatherState` запрашивает прогноз и подсказки через `WeatherRepository`. Состояние применяет только ответ текущего запроса подсказок. Новый ввод, очистка поля или выбор города делают предыдущий запрос неактуальным. API-клиент преобразует подсказки в объекты `CitySuggestion`, а `FavoritesStorage` читает и сохраняет список избранного через `SharedPreferences`. Экран собирает сводку, показатели и прогноз в отдельных методах.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab5_weather/tree/d4b4b1999a22c18ccd20688f4ca3aed8f5e62433/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab5_weather/tree/78a26b7a7b9da8eea7136e57b35d9af98808fdcb/lib)
 
 ## Инструкция по запуску
 
