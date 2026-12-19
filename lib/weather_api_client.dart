@@ -4,6 +4,10 @@ import 'package:http/http.dart' as http;
 import 'city_suggestion.dart';
 
 class WeatherApiClient {
+  Future<http.Response> _getWithTimeout(Uri uri) {
+    return http.get(uri).timeout(const Duration(seconds: 10));
+  }
+
   Future<Map<String, dynamic>> findCity(String name) async {
     final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
       'name': name,
@@ -12,7 +16,7 @@ class WeatherApiClient {
       'format': 'json',
     });
 
-    final response = await http.get(uri).timeout(const Duration(seconds: 10));
+    final response = await _getWithTimeout(uri);
 
     if (response.statusCode != 200) {
       throw Exception('Не удалось найти город. Код: ${response.statusCode}');
@@ -36,7 +40,7 @@ class WeatherApiClient {
       'format': 'json',
     });
 
-    final response = await http.get(uri).timeout(const Duration(seconds: 10));
+    final response = await _getWithTimeout(uri);
 
     if (response.statusCode != 200) {
       throw Exception('Ошибка поиска городов');
@@ -69,7 +73,7 @@ class WeatherApiClient {
       'timezone': 'auto',
     });
 
-    final response = await http.get(uri).timeout(const Duration(seconds: 10));
+    final response = await _getWithTimeout(uri);
 
     if (response.statusCode != 200) {
       throw Exception('Ошибка погодного сервера. Код: ${response.statusCode}');
