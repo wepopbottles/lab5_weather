@@ -123,7 +123,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       subtitle: Text('${city.region}, ${city.country}'),
                       onTap: () {
                         controller.text = city.name;
-                        state.suggestions = [];
+                        state.clearSuggestions();
                         state.search(city.name);
                       },
                     ),
