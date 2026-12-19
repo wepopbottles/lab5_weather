@@ -1,10 +1,15 @@
-import 'weather_api_client.dart';
+import 'city_suggestion.dart';
 import 'weather.dart';
+import 'weather_api_client.dart';
 
 class WeatherRepository {
   final WeatherApiClient apiClient;
 
   WeatherRepository(this.apiClient);
+
+  Future<List<CitySuggestion>> suggestCities(String cityName) {
+    return apiClient.suggestCities(cityName);
+  }
 
   Future<Weather> getWeather(String cityName) async {
     final place = await apiClient.findCity(cityName);
