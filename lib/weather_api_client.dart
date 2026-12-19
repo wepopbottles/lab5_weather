@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import 'city_suggestion.dart';
+
 class WeatherApiClient {
   Future<Map<String, dynamic>> findCity(String name) async {
     final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
@@ -26,7 +28,7 @@ class WeatherApiClient {
     return results.first as Map<String, dynamic>;
   }
 
-  Future<List<Map<String, dynamic>>> suggestCities(String name) async {
+  Future<List<CitySuggestion>> suggestCities(String name) async {
     final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
       'name': name,
       'count': '5',
@@ -47,7 +49,10 @@ class WeatherApiClient {
       return [];
     }
 
-    return results.cast<Map<String, dynamic>>();
+    return results
+        .cast<Map<String, dynamic>>()
+        .map(CitySuggestion.fromJson)
+        .toList();
   }
 
   Future<Map<String, dynamic>> getForecast(
