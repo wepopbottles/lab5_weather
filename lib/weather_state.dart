@@ -15,6 +15,7 @@ class WeatherState extends ChangeNotifier {
   String cityName = 'Москва';
   List<String> favorites = [];
   List<CitySuggestion> suggestions = [];
+  int _suggestionRequestId = 0;
 
   WeatherState(this.repository);
 
@@ -49,18 +50,33 @@ class WeatherState extends ChangeNotifier {
 
   Future<void> getSuggestions(String city) async {
     if (city.trim().length < 2) {
-      suggestions = [];
-      notifyListeners();
+      clearSuggestions();
       return;
     }
 
+    final requestId = ++_suggestionRequestId;
+    List<CitySuggestion> result;
     try {
-      suggestions = await repository.suggestCities(city);
-    } catch (e) {
-      suggestions = [];
+      result = await repository.suggestCities(city);
+    } catch (_) {
+      result = [];
     }
 
+    if (requestId != _suggestionRequestId) return;
+    suggestions = result;
     notifyListeners();
+  }
+
+  void clearSuggestions() {
+    _suggestionRequestId++;
+    suggestions = [];
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _suggestionRequestId++;
+    super.dispose();
   }
 
   Future<void> toggleFavorite() async {
