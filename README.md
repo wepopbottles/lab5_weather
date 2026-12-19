@@ -43,6 +43,43 @@ classDiagram
 
 [Исходники диаграммы](https://github.com/wepopbottles/lab5_weather/tree/e008a65057cae8f3f92c5a523ecf7b5abb2bf061/lib)
 
+### Стало
+
+Диаграмма показывает все 11 классов приложения из `lib/` на коммите `d4b4b19` ветки `final/refactored` и основные связи между ними.
+
+```mermaid
+classDiagram
+    direction TB
+    class WeatherApp
+    class MyScrollBehavior
+    class WeatherScreen
+    class WeatherScreenState["_WeatherScreenState"]
+    class WeatherState
+    class WeatherRepository
+    class WeatherApiClient
+    class FavoritesStorage
+    class CitySuggestion
+    class Weather
+    class ForecastDay
+
+    WeatherApp ..> MyScrollBehavior
+    WeatherApp ..> WeatherScreen
+    WeatherScreen ..> WeatherScreenState
+    WeatherScreenState *-- WeatherState
+    WeatherState --> WeatherRepository
+    WeatherState --> FavoritesStorage
+    WeatherState --> CitySuggestion
+    WeatherState --> Weather
+    WeatherRepository --> WeatherApiClient
+    WeatherRepository ..> Weather
+    WeatherApiClient ..> CitySuggestion
+    Weather *-- ForecastDay
+```
+
+`WeatherState` запрашивает прогноз и подсказки через `WeatherRepository`. API-клиент преобразует подсказки в объекты `CitySuggestion`, а `FavoritesStorage` читает и сохраняет список избранного через `SharedPreferences`. Экран собирает сводку, показатели и прогноз в отдельных методах.
+
+[Исходники итоговой системы](https://github.com/wepopbottles/lab5_weather/tree/d4b4b1999a22c18ccd20688f4ca3aed8f5e62433/lib)
+
 ## Инструкция по запуску
 
 ### Требования
