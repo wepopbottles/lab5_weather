@@ -45,7 +45,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает все 11 классов приложения из `lib/` на коммите `78a26b7` ветки `final/refactored` и основные связи между ними.
+Диаграмма показывает все 12 классов приложения из `lib/` на коммите `9145731` ветки `final/refactored` и основные связи между ними.
 
 ```mermaid
 classDiagram
@@ -58,6 +58,9 @@ classDiagram
         -int _suggestionRequestId
         +clearSuggestions()
     }
+    class WeatherSearch {
+        +search()
+    }
     class WeatherRepository
     class WeatherApiClient
     class FavoritesStorage
@@ -69,7 +72,10 @@ classDiagram
     WeatherApp ..> WeatherScreen
     WeatherScreen ..> WeatherScreenState
     WeatherScreenState *-- WeatherState
-    WeatherState --> WeatherRepository
+    WeatherState *-- WeatherSearch : поиск прогноза
+    WeatherState --> WeatherRepository : подсказки
+    WeatherSearch --> WeatherRepository : запрос прогноза
+    WeatherSearch --> Weather
     WeatherState --> FavoritesStorage
     WeatherState --> CitySuggestion
     WeatherState --> Weather
@@ -79,9 +85,9 @@ classDiagram
     Weather *-- ForecastDay
 ```
 
-`WeatherState` запрашивает прогноз и подсказки через `WeatherRepository`. Состояние применяет только ответ текущего запроса подсказок. Новый ввод, очистка поля или выбор города делают предыдущий запрос неактуальным. API-клиент преобразует подсказки в объекты `CitySuggestion`, а `FavoritesStorage` читает и сохраняет список избранного через `SharedPreferences`. Экран собирает сводку, показатели и прогноз в отдельных методах.
+`WeatherState` делегирует поиск прогноза классу `WeatherSearch` из `weather_search.dart`. Он проверяет ввод, запрашивает прогноз через `WeatherRepository` и хранит результат, статус загрузки и ошибку. `WeatherState` запрашивает подсказки через репозиторий. Состояние применяет только ответ текущего запроса подсказок. Новый ввод, очистка поля или выбор города делают предыдущий запрос неактуальным. API-клиент преобразует подсказки в объекты `CitySuggestion`, а `FavoritesStorage` читает и сохраняет список избранного через `SharedPreferences`. Экран собирает сводку, показатели и прогноз в отдельных методах.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab5_weather/tree/78a26b7a7b9da8eea7136e57b35d9af98808fdcb/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab5_weather/tree/9145731ca4261b8abe926b6c52813d4fc50295c1/lib)
 
 ## Инструкция по запуску
 
