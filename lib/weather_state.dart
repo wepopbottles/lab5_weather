@@ -4,49 +4,33 @@ import 'city_suggestion.dart';
 import 'favorites_storage.dart';
 import 'weather.dart';
 import 'weather_repository.dart';
+import 'weather_search.dart';
 
 class WeatherState extends ChangeNotifier {
   final WeatherRepository repository;
   final _favoritesStorage = const FavoritesStorage();
 
-  Weather? weather;
-  bool isLoading = false;
-  String? error;
-  String cityName = 'Москва';
+  final WeatherSearch _forecastSearch;
+
+  Weather? get weather => _forecastSearch.weather;
+  set weather(Weather? value) => _forecastSearch.weather = value;
+  bool get isLoading => _forecastSearch.isLoading;
+  String? get error => _forecastSearch.error;
+  String get cityName => _forecastSearch.cityName;
+
   List<String> favorites = [];
   List<CitySuggestion> suggestions = [];
   int _suggestionRequestId = 0;
 
-  WeatherState(this.repository);
+  WeatherState(this.repository) : _forecastSearch = WeatherSearch(repository);
 
   Future<void> loadFavorites() async {
     favorites = await _favoritesStorage.load();
     notifyListeners();
   }
 
-  Future<void> search(String city) async {
-    final trimmed = city.trim();
-
-    if (trimmed.isEmpty) {
-      error = 'Введите название города.';
-      notifyListeners();
-      return;
-    }
-
-    isLoading = true;
-    error = null;
-    notifyListeners();
-
-    try {
-      weather = await repository.getWeather(trimmed);
-      cityName = weather!.city;
-    } catch (e) {
-      error = e.toString().replaceFirst('Exception: ', '');
-    }
-
-    isLoading = false;
-    notifyListeners();
-  }
+  Future<void> search(String city) =>
+      _forecastSearch.search(city, onChanged: notifyListeners);
 
   Future<void> getSuggestions(String city) async {
     if (city.trim().length < 2) {
